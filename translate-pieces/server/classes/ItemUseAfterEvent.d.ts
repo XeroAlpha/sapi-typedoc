@@ -1,4 +1,4 @@
-/* IMPORT */ import { ItemStack, Player } from '..';
+/* IMPORT */ import { HandSlot, ItemStack, Player } from '..';
 
 /**
  * Contains information related to an item being used on a
@@ -7,6 +7,12 @@
  */
 export class ItemUseAfterEvent {
     private constructor();
+    /**
+     * @remarks
+     * The hand slot used to use the item.
+     *
+     */
+    readonly handSlot: HandSlot;
     /**
      * @remarks
      * The impacted item stack that is being used.

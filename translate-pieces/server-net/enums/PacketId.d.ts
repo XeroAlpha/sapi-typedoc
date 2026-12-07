@@ -234,9 +234,19 @@ export enum PacketId {
      */
     ClientboundOnlineMusicPlaybackResponsePacket = 'ClientboundOnlineMusicPlaybackResponsePacket',
     /**
+     * @see https://mojang.github.io/bedrock-protocol-docs/latest/packets/clientbound-pack-settings-remote-pack-catalog-packet/
+     */
+    ClientboundPackSettingsRemotePackCatalogPacket = 'ClientboundPackSettingsRemotePackCatalogPacket',
+    /**
      * @see https://mojang.github.io/bedrock-protocol-docs/latest/packets/clientbound-play-audio-content-packet/
      */
     ClientboundPlayAudioContentPacket = 'ClientboundPlayAudioContentPacket',
+    /**
+     * Sent before texture shift initialization. Does not initialize or start any collection.
+     * 
+     * @see https://mojang.github.io/bedrock-protocol-docs/latest/packets/clientbound-shift-collections-packet/
+     */
+    ClientboundShiftCollectionsPacket = 'ClientboundShiftCollectionsPacket',
     /**
      * @see https://mojang.github.io/bedrock-protocol-docs/latest/packets/clientbound-stonecutter-set-recipe-packet/
      */
@@ -599,12 +609,6 @@ export enum PacketId {
      * @see https://mojang.github.io/bedrock-protocol-docs/latest/packets/modal-form-response-packet/
      */
     ModalFormResponsePacket = 'ModalFormResponsePacket',
-    /**
-     * This is from the server when spatial optimizations are enabled and the server does not send a spatial update.
-     * 
-     * @see https://mojang.github.io/bedrock-protocol-docs/latest/packets/motion-prediction-hints-packet/
-     */
-    MotionPredictionHintsPacket = 'MotionPredictionHintsPacket',
     /**
      * @see https://mojang.github.io/bedrock-protocol-docs/latest/packets/move-actor-absolute-packet/
      */

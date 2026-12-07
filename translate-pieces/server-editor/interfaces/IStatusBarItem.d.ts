@@ -9,28 +9,37 @@ export interface IStatusBarItem {
     readonly id: string;
     /**
      * @remarks
-     * Returns display text of the item.
+     * Returns the current display value of the item.
      *
      */
-    getText(): LocalizedString;
+    getValue(): LocalizedString;
     /**
      * @remarks
-     * Hide the Status Bar Item.
+     * Updates the value copied to the clipboard. Set to undefined
+     * to copy the display value.
      *
+     * @param value
+     * New clipboard value, or undefined to use the display value.
      */
-    hide(): void;
+    setClipboardValue(value: LocalizedString | undefined): void;
     /**
      * @remarks
-     * Updates display text of the item.
+     * Updates the icon displayed in the status bar.
      *
-     * @param text
-     * New display text
      */
-    setText(text: LocalizedString): void;
+    setDisplayIcon(icon: string): void;
     /**
      * @remarks
-     * Show the Status Bar Item.
+     * Updates whether the item is displayed in the status bar.
      *
      */
-    show(): void;
+    setEnabled(enabled: boolean): void;
+    /**
+     * @remarks
+     * Updates the display value of the item.
+     *
+     * @param value
+     * New display value.
+     */
+    setValue(value: LocalizedString): void;
 }

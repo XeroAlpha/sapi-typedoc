@@ -34,6 +34,15 @@ export interface IBlockTablePropertyItem extends IPropertyItemBase {
     getEntry(block: string | BlockType): IBlockTableEntryInfo | undefined;
     /**
      * @remarks
+     * Highlights the row for a block, or clears the highlight when
+     * undefined.
+     *
+     * @param blockId
+     * Block ID matching an entry key.
+     */
+    setHighlightedBlock(blockId?: string): void;
+    /**
+     * @remarks
      * Updates title of the property item.
      *
      * @param title

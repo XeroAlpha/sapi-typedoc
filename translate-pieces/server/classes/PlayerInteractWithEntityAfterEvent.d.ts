@@ -1,4 +1,4 @@
-/* IMPORT */ import { Entity, ItemStack, Player } from '..';
+/* IMPORT */ import { Entity, HandSlot, ItemStack, Player } from '..';
 
 /**
  * Contains information regarding an event after a player
@@ -13,6 +13,12 @@ export class PlayerInteractWithEntityAfterEvent {
      *
      */
     readonly beforeItemStack?: ItemStack;
+    /**
+     * @remarks
+     * The hand slot used to interact with the entity.
+     *
+     */
+    readonly handSlot: HandSlot;
     /**
      * @remarks
      * The ItemStack after the interaction succeeded, or undefined

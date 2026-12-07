@@ -1,4 +1,4 @@
-/* IMPORT */ import { BlockEvent, Direction, Player, Vector3 } from '..';
+/* IMPORT */ import { BlockEvent, Direction, HandSlot, Player, Vector3 } from '..';
 
 /**
  * Contains information regarding a specific block being
@@ -20,6 +20,12 @@ export class BlockComponentPlayerInteractEvent extends BlockEvent {
      *
      */
     readonly faceLocation?: Vector3;
+    /**
+     * @remarks
+     * The hand slot used to interact with the block.
+     *
+     */
+    readonly handSlot: HandSlot;
     /**
      * @remarks
      * The player that interacted with this block.

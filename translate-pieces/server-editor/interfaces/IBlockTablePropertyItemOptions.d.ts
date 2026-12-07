@@ -1,10 +1,16 @@
-/* IMPORT */ import { BlockTableOperationType, IBlockTableEntryInfo, IPropertyItemOptionsBase, LocalizedString } from '..';
+/* IMPORT */ import { BlockTableDisplayMode, BlockTableOperationType, IBlockTableEntryInfo, IPropertyItemOptionsBase, LocalizedString } from '..';
 
 /**
  * Properties of block table item
  */
 // @ts-ignore Class inheritance allowed for native defined classes
 export interface IBlockTablePropertyItemOptions extends IPropertyItemOptionsBase {
+    /**
+     * @remarks
+     * Table display mode enum value
+     *
+     */
+    displayMode?: BlockTableDisplayMode;
     /**
      * @remarks
      * Map of block entries in the block table.
@@ -24,7 +30,7 @@ export interface IBlockTablePropertyItemOptions extends IPropertyItemOptionsBase
      * selected from the UI.
      *
      */
-    onOperationClick?: (block: string, operation: BlockTableOperationType) => void;
+    onOperationClick?: (block: string, operation: BlockTableOperationType, replacementBlockId?: string) => void;
     /**
      * @remarks
      * Localized title of the property item.

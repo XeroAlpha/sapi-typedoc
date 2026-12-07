@@ -1,4 +1,4 @@
-/* IMPORT */ import { Block, Direction, ItemStack, Player, Vector3 } from '..';
+/* IMPORT */ import { Block, Direction, HandSlot, ItemStack, Player, Vector3 } from '..';
 
 /**
  * Contains information regarding an event before a player
@@ -31,6 +31,12 @@ export class PlayerInteractWithBlockBeforeEvent {
      *
      */
     readonly faceLocation: Vector3;
+    /**
+     * @remarks
+     * The hand slot used to interact with the block.
+     *
+     */
+    readonly handSlot: HandSlot;
     /**
      * @remarks
      * This value will be true if the event was triggered on

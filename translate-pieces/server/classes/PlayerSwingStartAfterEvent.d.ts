@@ -1,4 +1,4 @@
-/* IMPORT */ import { EntitySwingSource, ItemStack, Player } from '..';
+/* IMPORT */ import { EntitySwingSource, HandSlot, ItemStack, Player } from '..';
 
 /**
  * Contains information regarding a player starting to swing
@@ -8,8 +8,14 @@ export class PlayerSwingStartAfterEvent {
     private constructor();
     /**
      * @remarks
-     * The item stack being held by the player at the start of
-     * their swing.
+     * The hand slot used to swing.
+     *
+     */
+    readonly handSlot: HandSlot;
+    /**
+     * @remarks
+     * The item stack in the swinging hand at the start of the
+     * swing, or undefined if that hand is empty.
      *
      */
     readonly heldItemStack?: ItemStack;

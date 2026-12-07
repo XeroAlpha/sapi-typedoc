@@ -6,6 +6,7 @@ export enum BlockComponentTypes {
     ClimbableProperties = 'minecraft:climbable',
     DynamicProperties = 'minecraft:dynamic_properties',
     EntityStorage = 'minecraft:entity_storage',
+    Flammable = 'minecraft:flammable',
     FluidContainer = 'minecraft:fluid_container',
     Instrument = 'minecraft:instrument_sound',
     /**

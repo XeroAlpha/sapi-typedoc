@@ -1,4 +1,4 @@
-/* IMPORT */ import { BlockEvent, BlockPermutation, Direction, Player, Vector3 } from '..';
+/* IMPORT */ import { BlockEvent, BlockPermutation, Direction, HandSlot, Player, Vector3 } from '..';
 
 /**
  * Contains information regarding an event before a player
@@ -26,6 +26,12 @@ export class PlayerPlaceBlockBeforeEvent extends BlockEvent {
      *
      */
     readonly faceLocation: Vector3;
+    /**
+     * @remarks
+     * The hand slot used to place the block.
+     *
+     */
+    readonly handSlot: HandSlot;
     /**
      * @remarks
      * The block permutation that will be placed if the event is

@@ -20,7 +20,7 @@
  * ```
  *
  */
-import { ArgumentOutOfBoundsError } from '@minecraft/common';
+import { ArgumentOutOfBoundsError, InvalidArgumentError } from '@minecraft/common';
 import { Dimension, DimensionLocation, Entity, Player, RGBA, RawMessage, RawMessageError, Vector2, Vector3 } from '@minecraft/server';
 /**
  * The display type for the chart (e.g. line chart, stacked
@@ -97,6 +97,32 @@ export enum DiagnosticsTableDisplayType {
      *
      */
     MultiColumnTable = 1,
+}
+
+/**
+ * Reasons that a script profiler operation can fail.
+ */
+export enum ProfilerErrorReason {
+    /**
+     * @remarks
+     * Stopping the profiler did not produce any capture files, or
+     * at least one capture file could not be saved.
+     *
+     */
+    CaptureSaveFailed = 'CaptureSaveFailed',
+    /**
+     * @remarks
+     * The server script debugger is unavailable.
+     *
+     */
+    DebuggerUnavailable = 'DebuggerUnavailable',
+    /**
+     * @remarks
+     * The script runtime could not set the profiler label for the
+     * current invocation.
+     *
+     */
+    LabelFailed = 'LabelFailed',
 }
 
 /**
@@ -567,7 +593,8 @@ export class DiagnosticsManager {
      * @remarks
      * Creates a new DiagnosticsView. This view will not be added
      * to the live diagnostics display automatically, please use
-     * DiagnosticsTab.addView to do so.
+     * DiagnosticsTab.addView to do so. A tab can display multiple
+     * views, each receiving its own stats.
      *
      * @param statName
      * The name of the stats data for creation and display.
@@ -648,7 +675,11 @@ export class DiagnosticsView {
     /**
      * @remarks
      * Pushes a new set of stats to this diagnostics view to be
-     * displayed.
+     * displayed. For tables, each stat name is a row key: pushing
+     * the same name again replaces that row's values without
+     * removing other rows. Chart values are samples over time.
+     * Stats are scoped to this view and can be pushed at most once
+     * per tick.
      *
      * @param stats
      * An array of DiagnosticsStat objects containing the stat
@@ -656,6 +687,114 @@ export class DiagnosticsView {
      * @throws {DiagnosticsError}
      */
     pushStats(stats: DiagnosticsStat[]): void;
+}
+
+/**
+ * Manager for the profiler. Use the profilerManager object to
+ * emit messages and callback scopes into both engine profiler
+ * captures and active script CPU-profile captures. Native
+ * annotations use the engine profiler at the Dev annotation
+ * level..
+ */
+export class ProfilerManager {
+    private constructor();
+    /**
+     * @remarks
+     * true if a script CPU-profile capture is currently active,
+     * otherwise false.
+     *
+     */
+    readonly isProfilingActive: boolean;
+    /**
+     * @remarks
+     * Emits a timestamped log message to the profiler. During an
+     * active script CPU-profile capture, this labels this native
+     * invocation's profiling node with the message. The script
+     * entry is a CPU-profile sample with an attributed time
+     * interval, not an instantaneous event. Repeated messages on
+     * the same stack can share a node.
+     *
+     * @worldMutation
+     *
+     * @param message
+     * Non-empty diagnostic text without null characters.
+     * @throws
+     * Throws InvalidArgumentError if the message is empty or
+     * contains null characters. Throws ProfilerError with reason
+     * ProfilerErrorReason.LabelFailed if setting the runtime
+     * profiler label fails.
+     *
+     * {@link InvalidArgumentError}
+     *
+     * {@link ProfilerError}
+     */
+    profileMessage(message: string): void;
+    /**
+     * @remarks
+     * Invokes the callback once synchronously inside a dynamically
+     * labeled engine profiler zone and, during an active script
+     * CPU-profile capture, a custom-labeled native frame. Sampled
+     * descendant calls remain under that label. The callback still
+     * executes when profiling is disabled. The scope ends when the
+     * callback returns or throws; promises and subsequently
+     * scheduled work are not included. JavaScript functions do not
+     * automatically become individual native profiler zones. Does
+     * not start a capture.
+     *
+     * @worldMutation
+     *
+     * @param label
+     * Non-empty scope name used for display in the profiler for
+     * this scope. Duplicate names will use the same profiling
+     * node.
+     * @param callback
+     * Synchronous work to profile. Its return value is ignored.
+     * @throws
+     * Propagates callback errors. Throws if the label is empty, or
+     * if setting the runtime profiler label fails.
+     *
+     * {@link InvalidArgumentError}
+     *
+     * {@link ProfilerError}
+     */
+    profileScope(label: string, callback: () => void): void;
+    /**
+     * @remarks
+     * Starts a script CPU-profile capture. Call stopProfiler to
+     * end the capture and save the recorded profile.
+     *
+     * @worldMutation
+     *
+     * @throws
+     * Throws ProfilerError with reason
+     * ProfilerErrorReason.DebuggerUnavailable if the server script
+     * debugger is unavailable.
+     *
+     * {@link InvalidArgumentError}
+     *
+     * {@link ProfilerError}
+     */
+    startProfiler(): void;
+    /**
+     * @remarks
+     * Stops the active script CPU-profile capture and saves the
+     * recorded profile in the profiles subdirectory of the game's
+     * logging directory.
+     *
+     * @worldMutation
+     *
+     * @throws
+     * Throws ProfilerError with reason
+     * ProfilerErrorReason.DebuggerUnavailable if the server script
+     * debugger is unavailable, or
+     * ProfilerErrorReason.CaptureSaveFailed if no capture files
+     * are produced or any capture file cannot be saved.
+     *
+     * {@link InvalidArgumentError}
+     *
+     * {@link ProfilerError}
+     */
+    stopProfiler(): void;
 }
 
 /**
@@ -725,6 +864,15 @@ export interface DiagnosticsTableViewOptions {
     keyLabel?: string;
     /**
      * @remarks
+     * Whether to show a search box that filters table rows by
+     * their key or displayed values using case-insensitive
+     * matching. Applies to both Table and MultiColumnTable views.
+     * Defaults to false.
+     *
+     */
+    showSearchBox?: boolean;
+    /**
+     * @remarks
      * The display type for the table (e.g. single table or
      * multi-column table).
      *
@@ -791,6 +939,23 @@ export class DiagnosticsError extends Error {
 }
 
 /**
+ * Error thrown when a script profiler operation fails. The
+ * reason property identifies the failure.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class ProfilerError extends Error {
+    private constructor();
+    /**
+     * @remarks
+     * Identifies why the script profiler operation failed.
+     *
+     * @earlyExecution
+     *
+     */
+    readonly reason: ProfilerErrorReason;
+}
+
+/**
  * @remarks
  * Collect type usage stats for each active script
  * plugin/add-on.
@@ -830,3 +995,13 @@ export const debugDrawer: DebugDrawer;
  *
  */
 export const diagnosticsManager: DiagnosticsManager;
+/**
+ * @remarks
+ * Manager for the profiler. Use the profilerManager object to
+ * emit messages and callback scopes into both engine profiler
+ * captures and active script CPU-profile captures. Native
+ * annotations use the engine profiler at the Dev annotation
+ * level..
+ *
+ */
+export const profilerManager: ProfilerManager;

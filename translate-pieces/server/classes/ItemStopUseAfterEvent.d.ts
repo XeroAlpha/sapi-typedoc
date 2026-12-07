@@ -1,4 +1,4 @@
-/* IMPORT */ import { ItemStack, Player } from '..';
+/* IMPORT */ import { HandSlot, ItemStack, Player } from '..';
 
 /**
  * Contains information related to a chargeable item has
@@ -7,6 +7,13 @@
  */
 export class ItemStopUseAfterEvent {
     private constructor();
+    /**
+     * @remarks
+     * The hand slot in which the item was being used, or undefined
+     * if no item was being used.
+     *
+     */
+    readonly handSlot?: HandSlot;
     /**
      * @remarks
      * The impacted item stack that is stopping being charged.

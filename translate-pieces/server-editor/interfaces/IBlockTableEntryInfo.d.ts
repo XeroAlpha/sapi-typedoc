@@ -8,4 +8,5 @@ export interface IBlockTableEntryInfo {
      *
      */
     count?: number;
+    replacementBlockId?: string;
 }

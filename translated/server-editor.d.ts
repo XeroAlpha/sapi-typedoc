@@ -59,12 +59,23 @@ export enum BlockPaletteItemType {
 }
 
 /**
+ * The possible variants of a Block Table row variant.
+ */
+export declare enum BlockTableDisplayMode {
+    Menu = 'menu',
+    MenuAndReplacement = 'menuAndReplacement',
+    None = 'none',
+    Replacement = 'replacement',
+}
+
+/**
  * The possible operation types supported by BlockTable
  * property item.
  */
 export declare enum BlockTableOperationType {
     Deselect = 'deselect',
     Replace = 'replace',
+    RevertReplacement = 'resetReplacement',
 }
 
 export enum BlockUtilityExtrudeDirection {
@@ -1406,6 +1417,16 @@ export enum SplineType {
 export declare enum StatusBarAlignment {
     Right = 0,
     Left = 1,
+}
+
+/**
+ * Display options for a Status Bar Item. Values can be
+ * combined as a bitmask.
+ */
+export declare enum StatusBarItemDisplayType {
+    Icon = 1,
+    Value = 2,
+    Label = 4,
 }
 
 export enum StructureSource {
@@ -4120,6 +4141,13 @@ export class GuidePlaneManager {
         outlineColor: RGBA,
         fillColor: RGBA,
     ): string;
+    /**
+     * @remarks
+     * @worldMutation
+     *
+     * @throws
+     */
+    addTransientPlane(origin: Vector3, normal: Vector3): string;
     /**
      * @remarks
      * @worldMutation
@@ -7463,6 +7491,7 @@ export interface IBlockTableEntryInfo {
      *
      */
     count?: number;
+    replacementBlockId?: string;
 }
 
 /**
@@ -7498,6 +7527,15 @@ export interface IBlockTablePropertyItem extends IPropertyItemBase {
     getEntry(block: string | BlockType): IBlockTableEntryInfo | undefined;
     /**
      * @remarks
+     * Highlights the row for a block, or clears the highlight when
+     * undefined.
+     *
+     * @param blockId
+     * Block ID matching an entry key.
+     */
+    setHighlightedBlock(blockId?: string): void;
+    /**
+     * @remarks
      * Updates title of the property item.
      *
      * @param title
@@ -7521,6 +7559,12 @@ export interface IBlockTablePropertyItem extends IPropertyItemBase {
 export interface IBlockTablePropertyItemOptions extends IPropertyItemOptionsBase {
     /**
      * @remarks
+     * Table display mode enum value
+     *
+     */
+    displayMode?: BlockTableDisplayMode;
+    /**
+     * @remarks
      * Map of block entries in the block table.
      *
      */
@@ -7538,7 +7582,7 @@ export interface IBlockTablePropertyItemOptions extends IPropertyItemOptionsBase
      * selected from the UI.
      *
      */
-    onOperationClick?: (block: string, operation: BlockTableOperationType) => void;
+    onOperationClick?: (block: string, operation: BlockTableOperationType, replacementBlockId?: string) => void;
     /**
      * @remarks
      * Localized title of the property item.
@@ -11392,20 +11436,22 @@ export interface IRootPropertyPaneOptions extends IPropertyPaneOptions {
 export interface IStatusBar {
     /**
      * @remarks
-     * Create a item in status bar
-     *
-     * @param props
-     * Properties to create status bar item
-     */
-    createItem(props: IStatusBarItemCreationParams): IStatusBarItem;
-    /**
-     * @remarks
-     * Remove an existing status bar item
+     * Register a status bar item.
      *
      * @param id
-     * Status bar item identifier
+     * Unique item identifier.
+     * @param props
+     * Configuration for the item to create.
      */
-    removeItem(id: string): void;
+    registerItem(id: string, props: IStatusBarItemCreationParams): IStatusBarItem;
+    /**
+     * @remarks
+     * Remove a status bar item from the collection.
+     *
+     * @param id
+     * Unique item identifier.
+     */
+    unregisterItem(id: string): void;
 }
 
 export interface IStatusBarItem {
@@ -11417,30 +11463,39 @@ export interface IStatusBarItem {
     readonly id: string;
     /**
      * @remarks
-     * Returns display text of the item.
+     * Returns the current display value of the item.
      *
      */
-    getText(): LocalizedString;
+    getValue(): LocalizedString;
     /**
      * @remarks
-     * Hide the Status Bar Item.
+     * Updates the value copied to the clipboard. Set to undefined
+     * to copy the display value.
      *
+     * @param value
+     * New clipboard value, or undefined to use the display value.
      */
-    hide(): void;
+    setClipboardValue(value: LocalizedString | undefined): void;
     /**
      * @remarks
-     * Updates display text of the item.
+     * Updates the icon displayed in the status bar.
      *
-     * @param text
-     * New display text
      */
-    setText(text: LocalizedString): void;
+    setDisplayIcon(icon: string): void;
     /**
      * @remarks
-     * Show the Status Bar Item.
+     * Updates whether the item is displayed in the status bar.
      *
      */
-    show(): void;
+    setEnabled(enabled: boolean): void;
+    /**
+     * @remarks
+     * Updates the display value of the item.
+     *
+     * @param value
+     * New display value.
+     */
+    setValue(value: LocalizedString): void;
 }
 
 /**
@@ -11449,35 +11504,80 @@ export interface IStatusBarItem {
 export interface IStatusBarItemCreationParams {
     /**
      * @remarks
-     * Alignment of item within status bar. If undefined, it will
-     * be left aligned.
+     * Value copied to the clipboard. If omitted, the display value
+     * is copied.
      *
      */
-    alignment?: StatusBarAlignment;
+    clipboardValue?: LocalizedString;
     /**
      * @remarks
-     * Optional icon image resource of the item.
+     * Description shown when hovering over the item in Status Bar
+     * Options.
      *
      */
-    icon?: string;
+    description?: LocalizedString;
     /**
      * @remarks
-     * Size of the status bar item. If undefined, it will wrap text
-     * content.
+     * Icon resource displayed in the status bar.
      *
      */
-    size?: number;
+    displayIcon: string;
     /**
      * @remarks
-     * Default localized display text of the item. If undefined, it
-     * will be empty string.
+     * Fields shown for this item. Values can be combined as a
+     * bitmask.
      *
      */
-    text?: LocalizedString;
+    displayType: StatusBarItemDisplayType;
     /**
      * @remarks
-     * Default visibility of the item. If undefined, it will be
-     * true.
+     * Initial enabled state. If not defined, defaults to true.
+     *
+     */
+    enabled?: boolean;
+    /**
+     * @remarks
+     * Whether the item uses a fixed width. If not defined,
+     * defaults to false.
+     *
+     */
+    fixedWidthEnabled?: boolean;
+    /**
+     * @remarks
+     * Desired width as a fraction of the status bar. If not
+     * defined, defaults to 0.1 when enabled.
+     *
+     */
+    fixedWidthRatio?: number;
+    /**
+     * @remarks
+     * Text label for the item.
+     *
+     */
+    label: LocalizedString;
+    /**
+     * @remarks
+     * Icon resource displayed in the status bar controls. Defaults
+     * to informationIcon.
+     *
+     */
+    registryIcon?: string;
+    /**
+     * @remarks
+     * Sort order for the item. If not defined, defaults to 0.
+     *
+     */
+    sortOrder?: number;
+    /**
+     * @remarks
+     * Display value for the item.
+     *
+     */
+    value: LocalizedString;
+    /**
+     * @remarks
+     * Initial selection in the status bar controls. If not
+     * defined, defaults to true.
      *
      */
     visible?: boolean;

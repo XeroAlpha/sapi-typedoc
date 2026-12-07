@@ -6,18 +6,20 @@
 export interface IStatusBar {
     /**
      * @remarks
-     * Create a item in status bar
-     *
-     * @param props
-     * Properties to create status bar item
-     */
-    createItem(props: IStatusBarItemCreationParams): IStatusBarItem;
-    /**
-     * @remarks
-     * Remove an existing status bar item
+     * Register a status bar item.
      *
      * @param id
-     * Status bar item identifier
+     * Unique item identifier.
+     * @param props
+     * Configuration for the item to create.
      */
-    removeItem(id: string): void;
+    registerItem(id: string, props: IStatusBarItemCreationParams): IStatusBarItem;
+    /**
+     * @remarks
+     * Remove a status bar item from the collection.
+     *
+     * @param id
+     * Unique item identifier.
+     */
+    unregisterItem(id: string): void;
 }

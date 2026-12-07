@@ -17,6 +17,14 @@ export interface SoundDefinitionFilter {
     artists?: string[];
     /**
      * @remarks
+     * Namespaces to be excluded. If a sound definition has a
+     * namespace that is listed, it will be rejected by the filter.
+     * Excluded namespaces take priority over included namespaces.
+     *
+     */
+    excludeNamespaces?: string[];
+    /**
+     * @remarks
      * Genres to match against the definition's music_info.genres.
      * Comparison is case-insensitive. When defined as a non-empty
      * array, a definition passes only when at least one of its
@@ -25,6 +33,14 @@ export interface SoundDefinitionFilter {
      *
      */
     genres?: string[];
+    /**
+     * @remarks
+     * Namespaces to be included. If a sound definition has a
+     * namespace that is listed, it will be accepted by the filter.
+     * Excluded namespaces takes priority over included namespaces.
+     *
+     */
+    includeNamespaces?: string[];
     /**
      * @remarks
      * Upper bound in seconds, inclusive. When defined, definitions

@@ -1,4 +1,4 @@
-/* IMPORT */ import { ItemStack, Player } from '..';
+/* IMPORT */ import { HandSlot, ItemStack, Player } from '..';
 
 /**
  * Contains information related to a chargeable item when the
@@ -7,6 +7,13 @@
  */
 export class ItemReleaseUseAfterEvent {
     private constructor();
+    /**
+     * @remarks
+     * The hand slot in which the item was being used, or undefined
+     * if no item was being used.
+     *
+     */
+    readonly handSlot?: HandSlot;
     /**
      * @remarks
      * Returns the item stack that triggered this item event.

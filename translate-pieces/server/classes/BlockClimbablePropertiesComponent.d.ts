@@ -30,5 +30,11 @@ export class BlockClimbablePropertiesComponent extends BlockComponent {
      * @throws {LocationOutOfWorldBoundariesError}
      */
     readonly canHoldPositionWhileSneaking: boolean;
+    /**
+     * @throws {LocationInUnloadedChunkError}
+     *
+     * @throws {LocationOutOfWorldBoundariesError}
+     */
+    readonly speedModifier: number;
     static readonly componentId = 'minecraft:climbable';
 }

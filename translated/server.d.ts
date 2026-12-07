@@ -18,7 +18,7 @@
  * ```json
  * {
  *   "module_name": "@minecraft/server",
- *   "version": "2.13.0-beta"
+ *   "version": "2.14.0-beta"
  * }
  * ```
  *
@@ -55,9 +55,13 @@ export enum BlockComponentTypes {
     ClimbableProperties = 'minecraft:climbable',
     DynamicProperties = 'minecraft:dynamic_properties',
     /**
-     * @beta
+     * @rc
      */
     EntityStorage = 'minecraft:entity_storage',
+    /**
+     * @beta
+     */
+    Flammable = 'minecraft:flammable',
     FluidContainer = 'minecraft:fluid_container',
     Instrument = 'minecraft:instrument_sound',
     /**
@@ -2094,6 +2098,26 @@ export enum GraphicsMode {
 }
 
 /**
+ * @rc
+ * Identifies an entity's mainhand or offhand slot.
+ */
+export enum HandSlot {
+    /**
+     * @remarks
+     * The mainhand slot. For players, this is the currently
+     * selected hotbar slot.
+     *
+     */
+    Mainhand = 'Mainhand',
+    /**
+     * @remarks
+     * The offhand slot.
+     *
+     */
+    Offhand = 'Offhand',
+}
+
+/**
  * Specifies options related to the item currently being held
  * by an entity.
  */
@@ -2306,7 +2330,7 @@ export enum InputPermissionCategory {
 export enum ItemComponentTypes {
     BlockDynamicProperties = 'minecraft:block_dynamic_properties',
     /**
-     * @beta
+     * @rc
      */
     BlockEntityStorage = 'minecraft:block_entity_storage',
     /**
@@ -2424,6 +2448,14 @@ export enum ItemLockMode {
      *
      */
     slot = 'slot',
+}
+
+/**
+ * @beta
+ */
+export enum LavaFlammable {
+    Always = 'Always',
+    Never = 'Never',
 }
 
 /**
@@ -2792,7 +2824,7 @@ export enum PlatformType {
 }
 
 /**
- * @beta
+ * @rc
  * Describes what caused a player to change dimensions. Sent as
  * part of {@link PlayerDimensionChangeAfterEvent}.
  */
@@ -2934,6 +2966,25 @@ export enum PoiBlockOccupancyFilter {
      *
      */
     HasVacancy = 'HasVacancy',
+}
+
+/**
+ * @beta
+ * Identifies the type of portal that was activated.
+ */
+export enum PortalType {
+    /**
+     * @remarks
+     * An End portal.
+     *
+     */
+    EndPortal = 'EndPortal',
+    /**
+     * @remarks
+     * A Nether portal.
+     *
+     */
+    NetherPortal = 'NetherPortal',
 }
 
 /**
@@ -3456,6 +3507,7 @@ export type BlockComponentTypeMap = {
     climbable: BlockClimbablePropertiesComponent;
     dynamic_properties: BlockDynamicPropertiesComponent;
     entity_storage: BlockEntityStorageComponent;
+    flammable: BlockFlammableComponent;
     fluid_container: BlockFluidContainerComponent;
     instrument_sound: BlockInstrumentComponent;
     inventory: BlockInventoryComponent;
@@ -3464,6 +3516,7 @@ export type BlockComponentTypeMap = {
     'minecraft:climbable': BlockClimbablePropertiesComponent;
     'minecraft:dynamic_properties': BlockDynamicPropertiesComponent;
     'minecraft:entity_storage': BlockEntityStorageComponent;
+    'minecraft:flammable': BlockFlammableComponent;
     'minecraft:fluid_container': BlockFluidContainerComponent;
     'minecraft:instrument_sound': BlockInstrumentComponent;
     'minecraft:inventory': BlockInventoryComponent;
@@ -5236,6 +5289,12 @@ export class BlockClimbablePropertiesComponent extends BlockComponent {
      * @throws {LocationOutOfWorldBoundariesError}
      */
     readonly canHoldPositionWhileSneaking: boolean;
+    /**
+     * @throws {LocationInUnloadedChunkError}
+     *
+     * @throws {LocationOutOfWorldBoundariesError}
+     */
+    readonly speedModifier: number;
     static readonly componentId = 'minecraft:climbable';
 }
 
@@ -5451,6 +5510,13 @@ export class BlockComponentPlayerInteractEvent extends BlockEvent {
      */
     readonly faceLocation?: Vector3;
     /**
+     * @beta
+     * @remarks
+     * The hand slot used to interact with the block.
+     *
+     */
+    readonly handSlot: HandSlot;
+    /**
      * @remarks
      * The player that interacted with this block.
      *
@@ -5477,6 +5543,13 @@ export class BlockComponentPlayerPlaceBeforeEvent extends BlockEvent {
      *
      */
     readonly face: Direction;
+    /**
+     * @beta
+     * @remarks
+     * The hand slot used to place the block.
+     *
+     */
+    readonly handSlot: HandSlot;
     /**
      * @remarks
      * The block permutation that will be placed if the event is
@@ -5771,7 +5844,7 @@ export class BlockDynamicPropertiesComponent extends BlockComponent {
 }
 
 /**
- * @beta
+ * @rc
  * Represents storage for entities associated with a block
  * entity. This component is available on blocks whose behavior
  * pack definition enables entity storage with the
@@ -5972,7 +6045,7 @@ export class BlockEntityStorageComponent extends BlockComponent {
 }
 
 /**
- * @beta
+ * @rc
  * Contains identifying information about an entity stored in a
  * {@link BlockEntityStorageComponent}. Stored entities are not
  * present in the world until they are released.
@@ -6065,6 +6138,42 @@ export class BlockExplodeAfterEventSignal {
      *
      */
     unsubscribe(callback: (arg0: BlockExplodeAfterEvent) => void): void;
+}
+
+/**
+ * @beta
+ * Represents the flammable properties of a block.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class BlockFlammableComponent extends BlockComponent {
+    private constructor();
+    /**
+     * @remarks
+     * A modifier affecting the chance that this block will catch
+     * flame when next to a fire.
+     *
+     */
+    readonly catchChanceModifier: number;
+    /**
+     * @remarks
+     * A modifier affecting the chance that this block will be
+     * destroyed by flames when on fire.
+     *
+     */
+    readonly destroyChanceModifier: number;
+    /**
+     * @remarks
+     * Whether the block burns forever when on fire.
+     *
+     */
+    readonly infiniteBurning: boolean;
+    /**
+     * @remarks
+     * Whether the block can be ignited by adjacent lava.
+     *
+     */
+    readonly lavaFlammable: LavaFlammable;
+    static readonly componentId = 'minecraft:flammable';
 }
 
 /**
@@ -7598,6 +7707,129 @@ export class ChatSendBeforeEventSignal {
      * This closure is called with restricted-execution privilege.
      */
     unsubscribe(callback: (arg0: ChatSendBeforeEvent) => void): void;
+}
+
+/**
+ * @beta
+ * An event that is fired when a chunk on the server has both
+ * finished loading and has begun ticking. This event does not
+ * report client-side generated chunks. It shares the same
+ * chunk lifetime as {@link Dimension.isChunkLoaded}.
+ */
+export class ChunkLoadAfterEvent {
+    private constructor();
+    /**
+     * @remarks
+     * The chunk's X coordinate. Always an integer and to get in
+     * block coordinates multiply by 16.
+     *
+     */
+    readonly chunkX: number;
+    /**
+     * @remarks
+     * The chunk's Z coordinate. Always an integer and to get in
+     * block coordinates multiply by 16.
+     *
+     */
+    readonly chunkZ: number;
+    /**
+     * @remarks
+     * The dimension in which the server chunk loaded.
+     *
+     */
+    readonly dimension: Dimension;
+}
+
+/**
+ * @beta
+ * Manages subscriptions to the server chunk load after-event.
+ */
+export class ChunkLoadAfterEventSignal {
+    private constructor();
+    /**
+     * @remarks
+     * Adds a callback that is called when a server-generated chunk
+     * is loaded and begins ticking. These events share the same
+     * chunk lifetime as {@link Dimension.isChunkLoaded}.
+     *
+     * @worldMutation
+     *
+     * @earlyExecution
+     *
+     */
+    subscribe(callback: (arg0: ChunkLoadAfterEvent) => void): (arg0: ChunkLoadAfterEvent) => void;
+    /**
+     * @remarks
+     * Removes a previously registered chunk load callback.
+     *
+     * @worldMutation
+     *
+     * @earlyExecution
+     *
+     */
+    unsubscribe(callback: (arg0: ChunkLoadAfterEvent) => void): void;
+}
+
+/**
+ * @beta
+ * An event that is fired when a chunk on the server is no
+ * longer loaded or has stopped ticking. This event does not
+ * report client-side generated chunks. It shares the same
+ * chunk lifetime as {@link Dimension.isChunkLoaded}.
+ */
+export class ChunkUnloadAfterEvent {
+    private constructor();
+    /**
+     * @remarks
+     * The chunk's X coordinate. Always an integer and to get in
+     * block coordinates multiply by 16.
+     *
+     */
+    readonly chunkX: number;
+    /**
+     * @remarks
+     * The chunk's Z coordinate. Always an integer and to get in
+     * block coordinates multiply by 16.
+     *
+     */
+    readonly chunkZ: number;
+    /**
+     * @remarks
+     * The dimension from which the server chunk was discarded.
+     *
+     */
+    readonly dimension: Dimension;
+}
+
+/**
+ * @beta
+ * Manages subscriptions to the server chunk unload
+ * after-event.
+ */
+export class ChunkUnloadAfterEventSignal {
+    private constructor();
+    /**
+     * @remarks
+     * Adds a callback that is called when a server-generated chunk
+     * is no longer loaded or stops ticking. These events share the
+     * same chunk lifetime as {@link Dimension.isChunkLoaded}.
+     *
+     * @worldMutation
+     *
+     * @earlyExecution
+     *
+     */
+    subscribe(callback: (arg0: ChunkUnloadAfterEvent) => void): (arg0: ChunkUnloadAfterEvent) => void;
+    /**
+     * @remarks
+     * Removes a previously registered chunk unload callback.
+     *
+     * @worldMutation
+     *
+     * @earlyExecution
+     *
+     */
+    unsubscribe(callback: (arg0: ChunkUnloadAfterEvent) => void): void;
 }
 
 /**
@@ -9951,10 +10183,14 @@ export class Entity {
     extinguishFire(useEffects?: boolean): boolean;
     /**
      * @remarks
-     * Gets the entity's collision bounds.
+     * Gets the entity's movement collision box in world
+     * coordinates. The
+     * [minecraft:collision_box](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/entityreference/examples/entitycomponents/minecraftcomponent_collision_box)
+     * JSON component defines its base width and height.
      *
      * @returns
-     * An axis-aligned bounding box.
+     * The current movement bounds, with a world-space center and
+     * half-size extents.
      * @throws {InvalidEntityError}
      */
     getAABB(): AABB;
@@ -10115,6 +10351,49 @@ export class Entity {
      */
     getHeadLocation(): Vector3;
     /**
+     * @beta
+     * @remarks
+     * Gets the entity's hitboxes in world coordinates for
+     * projectile hits and entity selection. These can differ from
+     * the movement bounds returned by {@link Entity.getAABB}. Uses
+     * built-in hitboxes if present. Otherwise, uses
+     * [minecraft:custom_hit_test](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/entityreference/examples/entitycomponents/minecraftcomponent_custom_hit_test)
+     * boxes. If neither source has boxes, returns one box equal to
+     * {@link Entity.getAABB}.
+     *
+     * Excludes collision margins. Box order is not guaranteed.
+     * Boxes have no identifiers.
+     *
+     * @returns
+     * The current hit-detection boxes. Each extent is half the box
+     * size.
+     * @throws
+     * Throws if the entity is invalid.
+     *
+     * {@link InvalidEntityError}
+     */
+    getHitboxes(): AABB[];
+    /**
+     * @rc
+     * @remarks
+     * Gets a copy of the item stack in the specified hand slot.
+     * Changing the returned item stack does not change the
+     * entity's held item.
+     *
+     * @worldMutation
+     *
+     * @param handSlot
+     * The hand slot to read.
+     * @returns
+     * The item stack in the hand slot, or undefined if the slot is
+     * empty.
+     * @throws
+     * Throws InvalidEntityError if the entity is no longer valid.
+     *
+     * {@link InvalidEntityError}
+     */
+    getItemInHandSlot(handSlot: HandSlot): ItemStack | undefined;
+    /**
      * @remarks
      * Gets an entity Property value. If the property was set using
      * the setProperty function within the same tick, the updated
@@ -10197,6 +10476,35 @@ export class Entity {
      * @throws {InvalidEntityError}
      */
     hasTag(tag: string): boolean;
+    /**
+     * @rc
+     * @remarks
+     * Checks whether an item in either hand matches the supplied
+     * predicate. Non-empty hands are read and checked in mainhand
+     * then offhand order, stopping at the first match. The
+     * predicate receives a copy of each item; modifying that copy
+     * does not change the entity's held item. Changes made to the
+     * entity's offhand during the mainhand predicate are observed
+     * when the offhand is checked.
+     *
+     * @worldMutation
+     *
+     * @param predicate
+     * A callback that receives an ItemStack and returns true if it
+     * matches. The callback is not called for empty hand slots.
+     * @returns
+     * True if a held item matches the predicate, otherwise false.
+     * @throws
+     * Throws InvalidEntityError if the entity is no longer valid
+     * when a hand slot is read, including if the mainhand
+     * predicate removes the entity and returns false. Errors
+     * raised by the predicate are propagated to the caller.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidEntityError}
+     */
+    isHoldingItem(predicate: (arg0: ItemStack) => boolean): boolean;
     /**
      * @remarks
      * Kills this entity. The entity will drop loot as normal.
@@ -10374,6 +10682,25 @@ export class Entity {
      * @throws {InvalidEntityError}
      */
     setDynamicProperty(identifier: string, value?: boolean | number | string | Vector3): void;
+    /**
+     * @rc
+     * @remarks
+     * Replaces the item in the specified hand slot with a copy of
+     * the supplied item stack.
+     *
+     * @worldMutation
+     *
+     * @param handSlot
+     * The hand slot to change.
+     * @param itemStack
+     * The item stack to place in the hand slot. If omitted or
+     * undefined, clears the slot.
+     * @throws
+     * Throws InvalidEntityError if the entity is no longer valid.
+     *
+     * {@link InvalidEntityError}
+     */
+    setItemInHandSlot(handSlot: HandSlot, itemStack?: ItemStack): void;
     /**
      * @remarks
      * Sets an entity on fire (if it is not in water or rain). Note
@@ -14593,7 +14920,7 @@ export class ItemBlockDynamicPropertiesComponent extends ItemComponent {
 }
 
 /**
- * @beta
+ * @rc
  * Stores serialized non-player mobs on an item stack. Each
  * calling behavior pack can only access its manifest UUID
  * bucket, except for totalSize, which counts entities across
@@ -14950,6 +15277,13 @@ export class ItemBookComponent extends ItemComponent {
 export class ItemCompleteUseAfterEvent {
     private constructor();
     /**
+     * @beta
+     * @remarks
+     * The hand slot in which the item completed being used.
+     *
+     */
+    readonly handSlot: HandSlot;
+    /**
      * @remarks
      * Returns the item stack that has completed charging.
      *
@@ -15225,6 +15559,13 @@ export class ItemComponentReleaseUseEvent {
 export class ItemComponentUseEvent {
     private constructor();
     /**
+     * @beta
+     * @remarks
+     * The hand slot used to trigger the event.
+     *
+     */
+    readonly handSlot: HandSlot;
+    /**
      * @remarks
      * The item stack when the item was used.
      *
@@ -15245,6 +15586,13 @@ export class ItemComponentUseEvent {
 // @ts-ignore Class inheritance allowed for native defined classes
 export class ItemComponentUseOnEvent extends ItemUseOnEvent {
     private constructor();
+    /**
+     * @beta
+     * @remarks
+     * The hand slot used to trigger the event.
+     *
+     */
+    readonly handSlot: HandSlot;
     /**
      * @remarks
      * The entity that used the item on the block.
@@ -15738,6 +16086,14 @@ export class ItemPotionComponent extends ItemComponent {
 export class ItemReleaseUseAfterEvent {
     private constructor();
     /**
+     * @beta
+     * @remarks
+     * The hand slot in which the item was being used, or undefined
+     * if no item was being used.
+     *
+     */
+    readonly handSlot?: HandSlot;
+    /**
      * @remarks
      * Returns the item stack that triggered this item event.
      *
@@ -16161,6 +16517,13 @@ export class ItemStack {
 export class ItemStartUseAfterEvent {
     private constructor();
     /**
+     * @beta
+     * @remarks
+     * The hand slot in which the item started being used.
+     *
+     */
+    readonly handSlot: HandSlot;
+    /**
      * @remarks
      * The impacted item stack that is starting to be charged.
      *
@@ -16286,6 +16649,14 @@ export class ItemStartUseOnAfterEventSignal {
  */
 export class ItemStopUseAfterEvent {
     private constructor();
+    /**
+     * @beta
+     * @remarks
+     * The hand slot in which the item was being used, or undefined
+     * if no item was being used.
+     *
+     */
+    readonly handSlot?: HandSlot;
     /**
      * @remarks
      * The impacted item stack that is stopping being charged.
@@ -16449,6 +16820,13 @@ export class ItemTypes {
  */
 export class ItemUseAfterEvent {
     private constructor();
+    /**
+     * @beta
+     * @remarks
+     * The hand slot used to use the item.
+     *
+     */
+    readonly handSlot: HandSlot;
     /**
      * @remarks
      * The impacted item stack that is being used.
@@ -16826,6 +17204,33 @@ export class LocatorBar {
      * @throws {LocatorBarError}
      */
     removeWaypoint(waypoint: Waypoint): void;
+}
+
+/**
+ * @beta
+ * Represents a loot pool entry that resolves to the first of
+ * its children whose conditions pass. Children after the
+ * selected one are not evaluated. Its own weight and quality
+ * are always 1 and 0; the pool uses the weight and quality of
+ * the selected child.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class LootAlternativesEntry extends LootPoolEntry {
+    private constructor();
+    /**
+     * @remarks
+     * The child entries of this entry, in the order they are
+     * evaluated.
+     *
+     */
+    readonly children: LootPoolEntry[];
+    /**
+     * @remarks
+     * The conditions that must pass before any of the children are
+     * evaluated.
+     *
+     */
+    readonly conditions: LootItemCondition[];
 }
 
 /**
@@ -18530,7 +18935,7 @@ export class PlayerDimensionChangeAfterEvent {
      */
     readonly player: Player;
     /**
-     * @beta
+     * @rc
      * @remarks
      * What caused the player to change dimensions, see
      * {@link PlayerDimensionChangeSource}.
@@ -18978,6 +19383,13 @@ export class PlayerInteractWithBlockAfterEvent {
      */
     readonly faceLocation: Vector3;
     /**
+     * @beta
+     * @remarks
+     * The hand slot used to interact with the block.
+     *
+     */
+    readonly handSlot: HandSlot;
+    /**
      * @remarks
      * This value will be true if the event was triggered on
      * players initial interaction button press and false on events
@@ -19064,6 +19476,13 @@ export class PlayerInteractWithBlockBeforeEvent {
      */
     readonly faceLocation: Vector3;
     /**
+     * @beta
+     * @remarks
+     * The hand slot used to interact with the block.
+     *
+     */
+    readonly handSlot: HandSlot;
+    /**
      * @remarks
      * This value will be true if the event was triggered on
      * players initial interaction button press and false on events
@@ -19138,6 +19557,13 @@ export class PlayerInteractWithEntityAfterEvent {
      */
     readonly beforeItemStack?: ItemStack;
     /**
+     * @beta
+     * @remarks
+     * The hand slot used to interact with the entity.
+     *
+     */
+    readonly handSlot: HandSlot;
+    /**
      * @remarks
      * The ItemStack after the interaction succeeded, or undefined
      * if hand is empty.
@@ -19202,6 +19628,13 @@ export class PlayerInteractWithEntityBeforeEvent {
      *
      */
     cancel: boolean;
+    /**
+     * @beta
+     * @remarks
+     * The hand slot used to interact with the entity.
+     *
+     */
+    readonly handSlot: HandSlot;
     /**
      * @remarks
      * The item stack that is being used in the interaction, or
@@ -19497,6 +19930,13 @@ export class PlayerLeaveBeforeEventSignal {
 export class PlayerPlaceBlockAfterEvent extends BlockEvent {
     private constructor();
     /**
+     * @beta
+     * @remarks
+     * The hand slot used to place the block.
+     *
+     */
+    readonly handSlot: HandSlot;
+    /**
      * @remarks
      * Player that placed the block for this event.
      *
@@ -19564,6 +20004,12 @@ export class PlayerPlaceBlockBeforeEvent extends BlockEvent {
      *
      */
     readonly faceLocation: Vector3;
+    /**
+     * @remarks
+     * The hand slot used to place the block.
+     *
+     */
+    readonly handSlot: HandSlot;
     /**
      * @remarks
      * The block permutation that will be placed if the event is
@@ -19748,9 +20194,16 @@ export class PlayerStartBreakingBlockAfterEventSignal {
 export class PlayerSwingStartAfterEvent {
     private constructor();
     /**
+     * @beta
      * @remarks
-     * The item stack being held by the player at the start of
-     * their swing.
+     * The hand slot used to swing.
+     *
+     */
+    readonly handSlot: HandSlot;
+    /**
+     * @remarks
+     * The item stack in the swinging hand at the start of the
+     * swing, or undefined if that hand is empty.
      *
      */
     readonly heldItemStack?: ItemStack;
@@ -20202,10 +20655,10 @@ export class PoiManager {
 }
 
 /**
- * @beta
- * Contains information about a successfully activated Nether
- * portal, including its dimension, ignition location, and
- * initiating player (when known).
+ * @rc
+ * Contains information about a successfully activated portal,
+ * including its type, dimension, location, and initiating
+ * player (when known).
  */
 export class PortalActivateAfterEvent {
     private constructor();
@@ -20218,25 +20671,30 @@ export class PortalActivateAfterEvent {
     readonly dimension: Dimension;
     /**
      * @remarks
-     * The coordinates of the ignition position used to activate
-     * the portal. This is not necessarily the center or corner of
-     * the portal.
+     * The coordinates of the position where the portal was
+     * activated.
      *
      */
     readonly location: Vector3;
     /**
      * @remarks
      * The player who directly activated the portal using an item,
-     * if known. Undefined for fire-based activation without a
-     * known initiating player, including dispenser-fired fire
-     * charges. Nearby players are not used for attribution.
+     * if known. Undefined without a known initiating player.
+     * Nearby players are not used for attribution.
      *
      */
     readonly player?: Player;
+    /**
+     * @beta
+     * @remarks
+     * The type of portal that was activated.
+     *
+     */
+    readonly portalType: PortalType;
 }
 
 /**
- * @beta
+ * @rc
  */
 export class PortalActivateAfterEventSignal {
     private constructor();
@@ -24209,6 +24667,28 @@ export class WorldAfterEvents {
      */
     readonly chatSend: ChatSendAfterEventSignal;
     /**
+     * @beta
+     * @remarks
+     * Fires when a chunk on the server has both finished loading
+     * and begun ticking. This event is server-side only and does
+     * not indicate when clients load a chunk.
+     *
+     * @earlyExecution
+     *
+     */
+    readonly chunkLoad: ChunkLoadAfterEventSignal;
+    /**
+     * @beta
+     * @remarks
+     * Fires when a chunk on the server is no longer loaded and
+     * ticking. This event is server-side only and does not
+     * indicate when clients load a chunk.
+     *
+     * @earlyExecution
+     *
+     */
+    readonly chunkUnload: ChunkUnloadAfterEventSignal;
+    /**
      * @remarks
      * This event is fired when an entity event has been triggered
      * that will update the component definition state of an
@@ -24662,13 +25142,9 @@ export class WorldAfterEvents {
      */
     readonly playerUseNameTag: PlayerUseNameTagAfterEventSignal;
     /**
-     * @beta
+     * @rc
      * @remarks
-     * Fires after a portal is successfully activated, with an
-     * initiating player when known. Currently fires for Nether
-     * portals only, including activation by fire without a player.
-     * Does not fire merely for frame construction or for failed
-     * activation attempts.
+     * Fires after a portal has been successfully activated.
      *
      * @earlyExecution
      *
@@ -25671,6 +26147,22 @@ export interface BlockEventOptions {
      */
     blockTypes?: string[];
     /**
+     * @beta
+     * @remarks
+     * If this array is set, this event will not fire if the
+     * namespace of the impacted block is listed.
+     *
+     */
+    excludeNamespaces?: string[];
+    /**
+     * @beta
+     * @remarks
+     * If this array is set, this event will only fire if the
+     * namespace of the impacted block is listed.
+     *
+     */
+    includeNamespaces?: string[];
+    /**
      * @remarks
      * If this value is set, this event will only fire if the
      * impacted block's permutation matches this parameter.
@@ -26513,6 +27005,26 @@ export interface EntityEventOptions {
      *
      */
     entityTypes?: string[];
+    /**
+     * @beta
+     * @remarks
+     * If this string of arrays has been set, this event will not
+     * fire if the impacted entities' namespaces are included in
+     * the array. Excluded namespaces takes priority over included
+     * Namespaces.
+     *
+     */
+    excludeNamespaces?: string[];
+    /**
+     * @beta
+     * @remarks
+     * If this string of arrays has been set, this event will only
+     * fire if the impacted entities' namespaces are included in
+     * the array. Excluded Namespaces takes priority over included
+     * Namespaces.
+     *
+     */
+    includeNamespaces?: string[];
 }
 
 /**
@@ -27159,6 +27671,10 @@ export interface InventoryItemEventOptions {
      */
     excludeItems?: string[];
     /**
+     * @beta
+     */
+    excludeNamespaces?: string[];
+    /**
      * @remarks
      * The item tags to exclude.
      *
@@ -27178,6 +27694,10 @@ export interface InventoryItemEventOptions {
      *
      */
     includeItems?: string[];
+    /**
+     * @beta
+     */
+    includeNamespaces?: string[];
     /**
      * @remarks
      * The item tags to consider.
@@ -27265,6 +27785,24 @@ export interface ItemCustomComponent {
  * Contains options for filtering items.
  */
 export interface ItemFilter {
+    /**
+     * @beta
+     * @remarks
+     * If defined, items with a namespace in `excludeNamespaces`
+     * will be rejected by the filter. Excluded namespaces takes
+     * priority over included namespaces.
+     *
+     */
+    excludeNamespaces?: string[];
+    /**
+     * @beta
+     * @remarks
+     * If defined, items with a namespace in `includeNamespaces`
+     * will pass the filter. Excluded namespaces takes priority
+     * over included namespaces.
+     *
+     */
+    includeNamespaces?: string[];
     /**
      * @remarks
      * If defined, items that match these types are included.
@@ -27594,9 +28132,10 @@ export interface PlayerSoundOptions {
 export interface PlayerSwingEventOptions {
     /**
      * @remarks
-     * The held item option that the callback should be called for.
-     * If undefined, the callback will be called whether or not the
-     * player is holding an item in their hand.
+     * The held item option that the callback should be called for,
+     * based on the item in the swinging hand. If undefined, the
+     * callback will be called whether or not that hand is holding
+     * an item.
      *
      */
     heldItemOption?: HeldItemOption;
@@ -28010,6 +28549,15 @@ export interface SoundDefinitionFilter {
      */
     artists?: string[];
     /**
+     * @beta
+     * @remarks
+     * Namespaces to be excluded. If a sound definition has a
+     * namespace that is listed, it will be rejected by the filter.
+     * Excluded namespaces take priority over included namespaces.
+     *
+     */
+    excludeNamespaces?: string[];
+    /**
      * @remarks
      * Genres to match against the definition's music_info.genres.
      * Comparison is case-insensitive. When defined as a non-empty
@@ -28019,6 +28567,15 @@ export interface SoundDefinitionFilter {
      *
      */
     genres?: string[];
+    /**
+     * @beta
+     * @remarks
+     * Namespaces to be included. If a sound definition has a
+     * namespace that is listed, it will be accepted by the filter.
+     * Excluded namespaces takes priority over included namespaces.
+     *
+     */
+    includeNamespaces?: string[];
     /**
      * @remarks
      * Upper bound in seconds, inclusive. When defined, definitions

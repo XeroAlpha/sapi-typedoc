@@ -1,4 +1,4 @@
-/* IMPORT */ import { LocalizedString, StatusBarAlignment } from '..';
+/* IMPORT */ import { LocalizedString, StatusBarItemDisplayType } from '..';
 
 /**
  * Properties required to create a status bar item
@@ -6,35 +6,80 @@
 export interface IStatusBarItemCreationParams {
     /**
      * @remarks
-     * Alignment of item within status bar. If undefined, it will
-     * be left aligned.
+     * Value copied to the clipboard. If omitted, the display value
+     * is copied.
      *
      */
-    alignment?: StatusBarAlignment;
+    clipboardValue?: LocalizedString;
     /**
      * @remarks
-     * Optional icon image resource of the item.
+     * Description shown when hovering over the item in Status Bar
+     * Options.
      *
      */
-    icon?: string;
+    description?: LocalizedString;
     /**
      * @remarks
-     * Size of the status bar item. If undefined, it will wrap text
-     * content.
+     * Icon resource displayed in the status bar.
      *
      */
-    size?: number;
+    displayIcon: string;
     /**
      * @remarks
-     * Default localized display text of the item. If undefined, it
-     * will be empty string.
+     * Fields shown for this item. Values can be combined as a
+     * bitmask.
      *
      */
-    text?: LocalizedString;
+    displayType: StatusBarItemDisplayType;
     /**
      * @remarks
-     * Default visibility of the item. If undefined, it will be
-     * true.
+     * Initial enabled state. If not defined, defaults to true.
+     *
+     */
+    enabled?: boolean;
+    /**
+     * @remarks
+     * Whether the item uses a fixed width. If not defined,
+     * defaults to false.
+     *
+     */
+    fixedWidthEnabled?: boolean;
+    /**
+     * @remarks
+     * Desired width as a fraction of the status bar. If not
+     * defined, defaults to 0.1 when enabled.
+     *
+     */
+    fixedWidthRatio?: number;
+    /**
+     * @remarks
+     * Text label for the item.
+     *
+     */
+    label: LocalizedString;
+    /**
+     * @remarks
+     * Icon resource displayed in the status bar controls. Defaults
+     * to informationIcon.
+     *
+     */
+    registryIcon?: string;
+    /**
+     * @remarks
+     * Sort order for the item. If not defined, defaults to 0.
+     *
+     */
+    sortOrder?: number;
+    /**
+     * @remarks
+     * Display value for the item.
+     *
+     */
+    value: LocalizedString;
+    /**
+     * @remarks
+     * Initial selection in the status bar controls. If not
+     * defined, defaults to true.
      *
      */
     visible?: boolean;

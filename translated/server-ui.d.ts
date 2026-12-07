@@ -32,7 +32,7 @@
  * ```json
  * {
  *   "module_name": "@minecraft/server-ui",
- *   "version": "2.5.0-beta"
+ *   "version": "2.6.0-beta"
  * }
  * ```
  *
@@ -1350,7 +1350,6 @@ export interface ButtonOptions {
 }
 
 /**
- * @beta
  * Options for configuring a CustomForm.
  */
 export interface CustomFormOptions {

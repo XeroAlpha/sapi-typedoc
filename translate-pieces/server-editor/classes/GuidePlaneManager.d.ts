@@ -28,6 +28,13 @@ export class GuidePlaneManager {
      *
      * @throws
      */
+    addTransientPlane(origin: Vector3, normal: Vector3): string;
+    /**
+     * @remarks
+     * @worldMutation
+     *
+     * @throws
+     */
     getPlane(planeId: string): GuidePlane | undefined;
     /**
      * @remarks

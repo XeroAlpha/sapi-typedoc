@@ -1,4 +1,4 @@
-/* IMPORT */ import { ItemStack, Player } from '..';
+/* IMPORT */ import { HandSlot, ItemStack, Player } from '..';
 
 /**
  * Contains information related to a chargeable item completing
@@ -6,6 +6,12 @@
  */
 export class ItemCompleteUseAfterEvent {
     private constructor();
+    /**
+     * @remarks
+     * The hand slot in which the item completed being used.
+     *
+     */
+    readonly handSlot: HandSlot;
     /**
      * @remarks
      * Returns the item stack that has completed charging.
