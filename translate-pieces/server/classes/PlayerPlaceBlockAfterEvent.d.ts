@@ -1,4 +1,4 @@
-/* IMPORT */ import { BlockEvent, Player } from '..';
+/* IMPORT */ import { BlockEvent, HandSlot, Player } from '..';
 
 /**
  * Contains information regarding an event where a player
@@ -7,6 +7,12 @@
 // @ts-ignore Class inheritance allowed for native defined classes
 export class PlayerPlaceBlockAfterEvent extends BlockEvent {
     private constructor();
+    /**
+     * @remarks
+     * The hand slot used to place the block.
+     *
+     */
+    readonly handSlot: HandSlot;
     /**
      * @remarks
      * Player that placed the block for this event.

@@ -1,9 +1,10 @@
-/* IMPORT */ import { BlockClimbablePropertiesComponent, BlockDynamicPropertiesComponent, BlockEntityStorageComponent, BlockFluidContainerComponent, BlockInstrumentComponent, BlockInventoryComponent, BlockItemFrameComponent, BlockMapColorComponent, BlockMovableComponent, BlockPistonComponent, BlockPrecipitationInteractionsComponent, BlockRecipeCraftingComponent, BlockRecipeProcessingComponent, BlockRecordPlayerComponent, BlockRedstoneProducerComponent, BlockSignComponent, BlockVibrationPropertiesComponent } from '..';
+/* IMPORT */ import { BlockClimbablePropertiesComponent, BlockDynamicPropertiesComponent, BlockEntityStorageComponent, BlockFlammableComponent, BlockFluidContainerComponent, BlockInstrumentComponent, BlockInventoryComponent, BlockItemFrameComponent, BlockMapColorComponent, BlockMovableComponent, BlockPistonComponent, BlockPrecipitationInteractionsComponent, BlockRecipeCraftingComponent, BlockRecipeProcessingComponent, BlockRecordPlayerComponent, BlockRedstoneProducerComponent, BlockSignComponent, BlockVibrationPropertiesComponent } from '..';
 
 export type BlockComponentTypeMap = {
     climbable: BlockClimbablePropertiesComponent;
     dynamic_properties: BlockDynamicPropertiesComponent;
     entity_storage: BlockEntityStorageComponent;
+    flammable: BlockFlammableComponent;
     fluid_container: BlockFluidContainerComponent;
     instrument_sound: BlockInstrumentComponent;
     inventory: BlockInventoryComponent;
@@ -12,6 +13,7 @@ export type BlockComponentTypeMap = {
     'minecraft:climbable': BlockClimbablePropertiesComponent;
     'minecraft:dynamic_properties': BlockDynamicPropertiesComponent;
     'minecraft:entity_storage': BlockEntityStorageComponent;
+    'minecraft:flammable': BlockFlammableComponent;
     'minecraft:fluid_container': BlockFluidContainerComponent;
     'minecraft:instrument_sound': BlockInstrumentComponent;
     'minecraft:inventory': BlockInventoryComponent;

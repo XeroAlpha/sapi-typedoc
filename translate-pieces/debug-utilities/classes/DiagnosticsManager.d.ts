@@ -50,7 +50,8 @@ export class DiagnosticsManager {
      * @remarks
      * Creates a new DiagnosticsView. This view will not be added
      * to the live diagnostics display automatically, please use
-     * DiagnosticsTab.addView to do so.
+     * DiagnosticsTab.addView to do so. A tab can display multiple
+     * views, each receiving its own stats.
      *
      * @param statName
      * The name of the stats data for creation and display.

@@ -1,4 +1,4 @@
-/* IMPORT */ import { Entity, ItemStack, Player } from '..';
+/* IMPORT */ import { Entity, HandSlot, ItemStack, Player } from '..';
 
 /**
  * Contains information regarding an event before a player
@@ -12,6 +12,12 @@ export class PlayerInteractWithEntityBeforeEvent {
      *
      */
     cancel: boolean;
+    /**
+     * @remarks
+     * The hand slot used to interact with the entity.
+     *
+     */
+    readonly handSlot: HandSlot;
     /**
      * @remarks
      * The item stack that is being used in the interaction, or

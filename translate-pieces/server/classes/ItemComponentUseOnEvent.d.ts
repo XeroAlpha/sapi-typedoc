@@ -1,4 +1,4 @@
-/* IMPORT */ import { BlockPermutation, Entity, ItemUseOnEvent } from '..';
+/* IMPORT */ import { BlockPermutation, Entity, HandSlot, ItemUseOnEvent } from '..';
 
 /**
  * Contains information regarding the use of an item on a block
@@ -7,6 +7,12 @@
 // @ts-ignore Class inheritance allowed for native defined classes
 export class ItemComponentUseOnEvent extends ItemUseOnEvent {
     private constructor();
+    /**
+     * @remarks
+     * The hand slot used to trigger the event.
+     *
+     */
+    readonly handSlot: HandSlot;
     /**
      * @remarks
      * The entity that used the item on the block.

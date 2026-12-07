@@ -19,4 +19,22 @@ export interface EntityEventOptions {
      *
      */
     entityTypes?: string[];
+    /**
+     * @remarks
+     * If this string of arrays has been set, this event will not
+     * fire if the impacted entities' namespaces are included in
+     * the array. Excluded namespaces takes priority over included
+     * Namespaces.
+     *
+     */
+    excludeNamespaces?: string[];
+    /**
+     * @remarks
+     * If this string of arrays has been set, this event will only
+     * fire if the impacted entities' namespaces are included in
+     * the array. Excluded Namespaces takes priority over included
+     * Namespaces.
+     *
+     */
+    includeNamespaces?: string[];
 }

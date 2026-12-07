@@ -1,5 +1,5 @@
 /* IMPORT */ import { ArgumentOutOfBoundsError, EngineError, InvalidArgumentError, UnsupportedFunctionalityError } from '../../common';
-/* IMPORT */ import { AABB, Block, BlockRaycastHit, BlockRaycastOptions, CommandError, CommandResult, ContainerRulesError, Dimension, Effect, EffectType, EntityApplyDamageByProjectileOptions, EntityApplyDamageOptions, EntityComponent, EntityComponentReturnType, EntityComponentTypes, EntityEffectOptions, EntityQueryOptions, EntityRaycastHit, EntityRaycastOptions, GetBlocksStandingOnOptions, InvalidEntityComponentError, InvalidEntityError, ItemStack, PassengerOfBlockEmoteType, PlayAnimationOptions, ScoreboardIdentity, TeleportOptions, TicksPerSecond, Vector2, Vector3, VectorXZ } from '..';
+/* IMPORT */ import { AABB, Block, BlockRaycastHit, BlockRaycastOptions, CommandError, CommandResult, ContainerRulesError, Dimension, Effect, EffectType, EntityApplyDamageByProjectileOptions, EntityApplyDamageOptions, EntityComponent, EntityComponentReturnType, EntityComponentTypes, EntityEffectOptions, EntityQueryOptions, EntityRaycastHit, EntityRaycastOptions, GetBlocksStandingOnOptions, HandSlot, InvalidEntityComponentError, InvalidEntityError, ItemStack, PassengerOfBlockEmoteType, PlayAnimationOptions, ScoreboardIdentity, TeleportOptions, TicksPerSecond, Vector2, Vector3, VectorXZ } from '..';
 
 /**
  * Represents the state of an entity (a mob, the player, or
@@ -332,10 +332,14 @@ export class Entity {
     extinguishFire(useEffects?: boolean): boolean;
     /**
      * @remarks
-     * Gets the entity's collision bounds.
+     * Gets the entity's movement collision box in world
+     * coordinates. The
+     * [minecraft:collision_box](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/entityreference/examples/entitycomponents/minecraftcomponent_collision_box)
+     * JSON component defines its base width and height.
      *
      * @returns
-     * An axis-aligned bounding box.
+     * The current movement bounds, with a world-space center and
+     * half-size extents.
      * @throws {InvalidEntityError}
      */
     getAABB(): AABB;
@@ -497,6 +501,47 @@ export class Entity {
     getHeadLocation(): Vector3;
     /**
      * @remarks
+     * Gets the entity's hitboxes in world coordinates for
+     * projectile hits and entity selection. These can differ from
+     * the movement bounds returned by {@link Entity.getAABB}. Uses
+     * built-in hitboxes if present. Otherwise, uses
+     * [minecraft:custom_hit_test](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/entityreference/examples/entitycomponents/minecraftcomponent_custom_hit_test)
+     * boxes. If neither source has boxes, returns one box equal to
+     * {@link Entity.getAABB}.
+     *
+     * Excludes collision margins. Box order is not guaranteed.
+     * Boxes have no identifiers.
+     *
+     * @returns
+     * The current hit-detection boxes. Each extent is half the box
+     * size.
+     * @throws
+     * Throws if the entity is invalid.
+     *
+     * {@link InvalidEntityError}
+     */
+    getHitboxes(): AABB[];
+    /**
+     * @remarks
+     * Gets a copy of the item stack in the specified hand slot.
+     * Changing the returned item stack does not change the
+     * entity's held item.
+     *
+     * @worldMutation
+     *
+     * @param handSlot
+     * The hand slot to read.
+     * @returns
+     * The item stack in the hand slot, or undefined if the slot is
+     * empty.
+     * @throws
+     * Throws InvalidEntityError if the entity is no longer valid.
+     *
+     * {@link InvalidEntityError}
+     */
+    getItemInHandSlot(handSlot: HandSlot): ItemStack | undefined;
+    /**
+     * @remarks
      * Gets an entity Property value. If the property was set using
      * the setProperty function within the same tick, the updated
      * value will not be reflected until the subsequent tick.
@@ -578,6 +623,34 @@ export class Entity {
      * @throws {InvalidEntityError}
      */
     hasTag(tag: string): boolean;
+    /**
+     * @remarks
+     * Checks whether an item in either hand matches the supplied
+     * predicate. Non-empty hands are read and checked in mainhand
+     * then offhand order, stopping at the first match. The
+     * predicate receives a copy of each item; modifying that copy
+     * does not change the entity's held item. Changes made to the
+     * entity's offhand during the mainhand predicate are observed
+     * when the offhand is checked.
+     *
+     * @worldMutation
+     *
+     * @param predicate
+     * A callback that receives an ItemStack and returns true if it
+     * matches. The callback is not called for empty hand slots.
+     * @returns
+     * True if a held item matches the predicate, otherwise false.
+     * @throws
+     * Throws InvalidEntityError if the entity is no longer valid
+     * when a hand slot is read, including if the mainhand
+     * predicate removes the entity and returns false. Errors
+     * raised by the predicate are propagated to the caller.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidEntityError}
+     */
+    isHoldingItem(predicate: (arg0: ItemStack) => boolean): boolean;
     /**
      * @remarks
      * Kills this entity. The entity will drop loot as normal.
@@ -755,6 +828,24 @@ export class Entity {
      * @throws {InvalidEntityError}
      */
     setDynamicProperty(identifier: string, value?: boolean | number | string | Vector3): void;
+    /**
+     * @remarks
+     * Replaces the item in the specified hand slot with a copy of
+     * the supplied item stack.
+     *
+     * @worldMutation
+     *
+     * @param handSlot
+     * The hand slot to change.
+     * @param itemStack
+     * The item stack to place in the hand slot. If omitted or
+     * undefined, clears the slot.
+     * @throws
+     * Throws InvalidEntityError if the entity is no longer valid.
+     *
+     * {@link InvalidEntityError}
+     */
+    setItemInHandSlot(handSlot: HandSlot, itemStack?: ItemStack): void;
     /**
      * @remarks
      * Sets an entity on fire (if it is not in water or rain). Note

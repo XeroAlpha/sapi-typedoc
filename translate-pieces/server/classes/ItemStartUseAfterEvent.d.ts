@@ -1,4 +1,4 @@
-/* IMPORT */ import { ItemStack, Player } from '..';
+/* IMPORT */ import { HandSlot, ItemStack, Player } from '..';
 
 /**
  * Contains information related to a chargeable item starting
@@ -6,6 +6,12 @@
  */
 export class ItemStartUseAfterEvent {
     private constructor();
+    /**
+     * @remarks
+     * The hand slot in which the item started being used.
+     *
+     */
+    readonly handSlot: HandSlot;
     /**
      * @remarks
      * The impacted item stack that is starting to be charged.

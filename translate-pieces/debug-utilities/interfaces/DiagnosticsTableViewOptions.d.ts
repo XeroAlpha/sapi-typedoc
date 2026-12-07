@@ -13,6 +13,15 @@ export interface DiagnosticsTableViewOptions {
     keyLabel?: string;
     /**
      * @remarks
+     * Whether to show a search box that filters table rows by
+     * their key or displayed values using case-insensitive
+     * matching. Applies to both Table and MultiColumnTable views.
+     * Defaults to false.
+     *
+     */
+    showSearchBox?: boolean;
+    /**
+     * @remarks
      * The display type for the table (e.g. single table or
      * multi-column table).
      *

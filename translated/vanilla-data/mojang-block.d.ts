@@ -1550,8 +1550,10 @@ export type BlockStateSuperset = {
     ['disarmed_bit']?: boolean;
     ['door_hinge_bit']?: boolean;
     ['double_plant_type']?: string;
+    ['down']?: boolean;
     ['drag_down']?: boolean;
     ['dripstone_thickness']?: string;
+    ['east']?: boolean;
     ['end_portal_eye_bit']?: boolean;
     ['explode_bit']?: boolean;
     ['extinguished']?: boolean;
@@ -1595,6 +1597,7 @@ export type BlockStateSuperset = {
     ['new_leaf_type']?: string;
     ['new_log_type']?: string;
     ['no_drop_bit']?: boolean;
+    ['north']?: boolean;
     ['occupied_bit']?: boolean;
     ['old_leaf_type']?: string;
     ['old_log_type']?: string;
@@ -1631,6 +1634,7 @@ export type BlockStateSuperset = {
     ['sapling_type']?: string;
     ['sculk_sensor_phase']?: number;
     ['sea_grass_type']?: string;
+    ['south']?: boolean;
     ['sponge_type']?: string;
     ['stability']?: number;
     ['stability_check']?: boolean;
@@ -1646,6 +1650,10 @@ export type BlockStateSuperset = {
     ['suspended_bit']?: boolean;
     ['tall_grass_type']?: string;
     ['tip']?: boolean;
+    ['tipped_vine_type_east']?: string;
+    ['tipped_vine_type_north']?: string;
+    ['tipped_vine_type_south']?: string;
+    ['tipped_vine_type_west']?: string;
     ['toggle_bit']?: boolean;
     ['top_slot_bit']?: boolean;
     ['torch_facing_direction']?: string;
@@ -1653,6 +1661,7 @@ export type BlockStateSuperset = {
     ['triggered_bit']?: boolean;
     ['turtle_egg_count']?: string;
     ['twisting_vines_age']?: number;
+    ['up']?: boolean;
     ['update_bit']?: boolean;
     ['upper_block_bit']?: boolean;
     ['upside_down_bit']?: boolean;
@@ -1666,6 +1675,7 @@ export type BlockStateSuperset = {
     ['wall_post_bit']?: boolean;
     ['weeping_vines_age']?: number;
     ['weirdo_direction']?: number;
+    ['west']?: boolean;
     ['wood_type']?: string;
 };
 /**

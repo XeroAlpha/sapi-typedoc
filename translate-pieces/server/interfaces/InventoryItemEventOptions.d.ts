@@ -19,6 +19,7 @@ export interface InventoryItemEventOptions {
      *
      */
     excludeItems?: string[];
+    excludeNamespaces?: string[];
     /**
      * @remarks
      * The item tags to exclude.
@@ -39,6 +40,7 @@ export interface InventoryItemEventOptions {
      *
      */
     includeItems?: string[];
+    includeNamespaces?: string[];
     /**
      * @remarks
      * The item tags to consider.
