@@ -103,13 +103,7 @@ export enum BlockComponentTypes {
      *
      */
     PrecipitationInteractions = 'minecraft:precipitation_interactions',
-    /**
-     * @rc
-     */
     RecipeCrafting = 'minecraft:recipe_crafting',
-    /**
-     * @rc
-     */
     RecipeProcessing = 'minecraft:recipe_processing',
     /**
      * @remarks
@@ -129,9 +123,6 @@ export enum BlockComponentTypes {
      *
      */
     Sign = 'minecraft:sign',
-    /**
-     * @rc
-     */
     VibrationProperties = 'minecraft:vibration_properties',
 }
 
@@ -2189,7 +2180,6 @@ export enum InputMode {
      */
     Gamepad = 'Gamepad',
     /**
-     * @rc
      * @remarks
      * Gamepad and mouse input.
      *
@@ -2911,7 +2901,6 @@ export enum PlayerWaypointsMode {
 }
 
 /**
- * @rc
  * Specifies how a block point-of-interest query filters
  * instances by ticket occupancy.
  */
@@ -4550,7 +4539,6 @@ export class Block {
      */
     east(steps?: number): Block | undefined;
     /**
-     * @rc
      * @remarks
      * Returns the named tick events scheduled at this block by the
      * calling script pack.
@@ -4661,7 +4649,6 @@ export class Block {
      */
     getRedstonePower(): number | undefined;
     /**
-     * @rc
      * @remarks
      * Returns the number of named tick events scheduled at this
      * block, regardless of which script pack scheduled them.
@@ -4714,7 +4701,6 @@ export class Block {
      */
     hasComponent(componentId: string): boolean;
     /**
-     * @rc
      * @throws {LocationInUnloadedChunkError}
      *
      * @throws {LocationOutOfWorldBoundariesError}
@@ -4832,7 +4818,6 @@ export class Block {
      */
     offset(offset: Vector3): Block | undefined;
     /**
-     * @rc
      * @remarks
      * Removes all scheduled named tick events from this block with
      * the specified event name.
@@ -4847,7 +4832,6 @@ export class Block {
      */
     removeScheduledNamedTicks(eventName: string): void;
     /**
-     * @rc
      * @remarks
      * Schedules a named tick event for this block. The event will
      * be delivered to block custom components registered with the
@@ -5240,7 +5224,6 @@ export class BlockComponentEntityFallOnEvent extends BlockEvent {
 }
 
 /**
- * @rc
  * Contains information regarding a named tick event for a
  * specific block.
  */
@@ -5266,7 +5249,6 @@ export class BlockComponentNamedTickEvent extends BlockEvent {
 }
 
 /**
- * @rc
  * Contains information regarding neighboring block changes for
  * a specific block.
  */
@@ -6547,7 +6529,6 @@ export class BlockPrecipitationInteractionsComponent extends BlockComponent {
 }
 
 /**
- * @rc
  * Represents a block component that provides access to recipe
  * crafting.
  */
@@ -6580,7 +6561,6 @@ export class BlockRecipeCraftingComponent extends BlockComponent {
 }
 
 /**
- * @rc
  * Represents a block component that provides access to recipe
  * processing inputs and output.
  */
@@ -6970,7 +6950,6 @@ export class BlockTypes {
 }
 
 /**
- * @rc
  * Represents the vibration properties of a block with a
  * 'minecraft:vibration_properties' component.
  */
@@ -8579,7 +8558,6 @@ export class Dimension {
      */
     readonly localizationKey: string;
     /**
-     * @rc
      * @remarks
      * Provides access to point-of-interest (POI) managers for this
      * dimension. This property is available only when the POI
@@ -10612,14 +10590,22 @@ export class Entity {
      * @param blockPosition
      * The integer block position to ride.
      * @param offset
-     * The offset from the block position.
+     * The offset from the block position. Each component must be
+     * within the range [-5, 5].
      * @param rotation
      * The rotation of the passenger on the block.
      * @param rotationLimit
      * The maximum rotation range of the passenger on the block.
+     * The value must be within the range [0, 360].
      * @param emote
      * The pose of the passenger on the block.
-     * @throws {InvalidEntityError}
+     * @throws
+     * Throws if the entity is invalid.
+     * Throws if offset or rotationLimit is outside its range.
+     *
+     * {@link ArgumentOutOfBoundsError}
+     *
+     * {@link InvalidEntityError}
      */
     startPassengerOfBlock(
         blockPosition: Vector3,
@@ -18484,7 +18470,6 @@ export class PlayerCancelBreakingBlockAfterEventSignal {
 }
 
 /**
- * @rc
  * Contains information regarding a player crafting a recipe.
  */
 export class PlayerCraftRecipeAfterEvent {
@@ -18510,7 +18495,6 @@ export class PlayerCraftRecipeAfterEvent {
 }
 
 /**
- * @rc
  * Manages callbacks that are connected to when a player crafts
  * a recipe.
  */
@@ -18577,7 +18561,6 @@ export class PlayerCursorInventoryComponent extends EntityComponent {
 }
 
 /**
- * @rc
  * Contains information about an item moved from a container to
  * a player's cursor.
  */
@@ -18598,7 +18581,6 @@ export class PlayerCursorItemGrabAfterEvent {
 }
 
 /**
- * @rc
  * Manages callbacks for items grabbed from a container to a
  * player's cursor.
  */
@@ -18632,7 +18614,6 @@ export class PlayerCursorItemGrabAfterEventSignal {
 }
 
 /**
- * @rc
  * Contains information about an item moved from a player's
  * cursor to a container.
  */
@@ -18653,7 +18634,6 @@ export class PlayerCursorItemReleaseAfterEvent {
 }
 
 /**
- * @rc
  * Manages callbacks for items released from a player's cursor
  * to a container.
  */
@@ -20140,7 +20120,6 @@ export class PlayerWaypoint extends EntityWaypoint {
 }
 
 /**
- * @rc
  * Describes a block point-of-interest instance returned by a
  * query.
  */
@@ -20168,7 +20147,6 @@ export class PoiBlockInstance {
 }
 
 /**
- * @rc
  * Provides methods for querying and managing block-based
  * points of interest in a dimension.
  */
@@ -20357,7 +20335,6 @@ export class PoiBlockManager {
 }
 
 /**
- * @rc
  * Describes a block point-of-interest type.
  */
 export class PoiBlockType {
@@ -20417,7 +20394,6 @@ export class PoiBlockType {
 }
 
 /**
- * @rc
  * Provides access to point-of-interest (POI) data in a
  * dimension.
  */
@@ -20711,7 +20687,6 @@ export class PrimitiveShape {
      */
     color: RGBA;
     /**
-     * @rc
      * @remarks
      * Defaults to true. If set to true, we default to being
      * visible to all players if visibleTo is empty - hiddenFrom
@@ -20735,7 +20710,6 @@ export class PrimitiveShape {
      */
     readonly hasDuration: boolean;
     /**
-     * @rc
      * @remarks
      * The list of players that this shape will be hidden from. If
      * a player is listed in both this and visibleTo, this takes
@@ -21131,7 +21105,6 @@ export class RandomRegionalDifficultyChanceCondition extends LootItemCondition {
 }
 
 /**
- * @rc
  * Provides access to the slots and recipe of a players active
  * crafting UI ie. stonecutter.
  */
@@ -24616,7 +24589,6 @@ export class WorldAfterEvents {
      */
     readonly playerCancelBreakingBlock: PlayerCancelBreakingBlockAfterEventSignal;
     /**
-     * @rc
      * @remarks
      * This event fires when a player crafts a recipe.
      *
@@ -24625,7 +24597,6 @@ export class WorldAfterEvents {
      */
     readonly playerCraftRecipe: PlayerCraftRecipeAfterEventSignal;
     /**
-     * @rc
      * @remarks
      * Event signal that fires when a player grabs an item from a
      * container to their cursor.
@@ -24635,7 +24606,6 @@ export class WorldAfterEvents {
      */
     readonly playerCursorItemGrab: PlayerCursorItemGrabAfterEventSignal;
     /**
-     * @rc
      * @remarks
      * Event signal that fires when a player releases an item from
      * their cursor into a container.
@@ -25702,13 +25672,7 @@ export interface BlockCustomComponent {
      *
      */
     onEntityFallOn?: (arg0: BlockComponentEntityFallOnEvent, arg1: CustomComponentParameters) => void;
-    /**
-     * @rc
-     */
     onNamedTick?: (arg0: BlockComponentNamedTickEvent, arg1: CustomComponentParameters) => void;
-    /**
-     * @rc
-     */
     onNeighborChanged?: (arg0: BlockComponentNeighborChangedAfterEvent, arg1: CustomComponentParameters) => void;
     /**
      * @remarks
@@ -27553,7 +27517,6 @@ export interface MusicOptions {
 }
 
 /**
- * @rc
  * Contains information regarding a block change in one
  * neighboring direction.
  */
@@ -27690,7 +27653,6 @@ export interface PlayerBreakingBlockEventOptions {
 }
 
 /**
- * @rc
  * Contains options for filtering player craft recipe events.
  */
 export interface PlayerCraftRecipeEventOptions {
@@ -27810,7 +27772,6 @@ export interface PlayerVisibilityRules extends EntityVisibilityRules {
 }
 
 /**
- * @rc
  * Associates a block point-of-interest instance with its
  * squared distance from a query center.
  */
@@ -27831,7 +27792,6 @@ export interface PoiDistancePair {
 }
 
 /**
- * @rc
  * Selects block point-of-interest types by their exact
  * namespaced identifier.
  */
@@ -27845,7 +27805,6 @@ export interface PoiNameFilter {
 }
 
 /**
- * @rc
  * Selects block point-of-interest types that have all
  * specified tags.
  */
@@ -28099,9 +28058,6 @@ export interface RotationKeyFrame {
     timeSeconds: number;
 }
 
-/**
- * @rc
- */
 export interface ScheduledNamedTick {
     eventName: string;
     tickDelay: number;
@@ -29106,7 +29062,6 @@ export class InvalidPotionEffectTypeError extends Error {
 }
 
 /**
- * @rc
  * Thrown when an invalid recipe identifier is used.
  */
 // @ts-ignore Class inheritance allowed for native defined classes

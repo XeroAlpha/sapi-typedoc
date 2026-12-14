@@ -1,5 +1,6 @@
+/* IMPORT */ import { ArgumentOutOfBoundsError, InvalidArgumentError } from '../../common';
 /* IMPORT */ import { BlockVolumeBase, Vector3 } from '../../server';
-/* IMPORT */ import { ClipboardWriteOptions, EditorStructure, PendingTransaction, RelativeVolumeListBlockVolume } from '..';
+/* IMPORT */ import { ClipboardReadOptions, ClipboardWriteOptions, EditorStructure, PendingTransaction, RelativeVolumeListBlockVolume } from '..';
 
 /**
  * A ClipboardItem is a handle to an object which represents a
@@ -46,14 +47,25 @@ export class ClipboardItem {
     readFromStructure(structure: EditorStructure): void;
     /**
      * @remarks
-     * Copy the contents of a rectangular volume into the Clipboard
-     * Item
+     * Copy the contents of a volume in the world into the
+     * Clipboard Item.
      *
      * @worldMutation
      *
-     * @throws
+     * @param source
+     * The block volume in the world to copy into the
+     * ClipboardItem.
+     * @param options
+     * Optional settings controlling whether blocks and/or entities
+     * are captured.
+     * @throws {Error}
+     *
+     * @throws {InvalidArgumentError}
      */
-    readFromWorld(source: BlockVolumeBase | RelativeVolumeListBlockVolume): void;
+    readFromWorld(
+        source: BlockVolumeBase | RelativeVolumeListBlockVolume,
+        options?: ClipboardReadOptions,
+    ): void;
     /**
      * @remarks
      * Apply the contents of a ClipboardItem to the world at a
@@ -72,7 +84,11 @@ export class ClipboardItem {
      * world
      * @returns
      * Success or Failure
-     * @throws
+     * @throws {ArgumentOutOfBoundsError}
+     *
+     * @throws {Error}
+     *
+     * @throws {InvalidArgumentError}
      */
     writeToWorld(
         location: Vector3,

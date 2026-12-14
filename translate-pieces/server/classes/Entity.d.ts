@@ -921,14 +921,22 @@ export class Entity {
      * @param blockPosition
      * The integer block position to ride.
      * @param offset
-     * The offset from the block position.
+     * The offset from the block position. Each component must be
+     * within the range [-5, 5].
      * @param rotation
      * The rotation of the passenger on the block.
      * @param rotationLimit
      * The maximum rotation range of the passenger on the block.
+     * The value must be within the range [0, 360].
      * @param emote
      * The pose of the passenger on the block.
-     * @throws {InvalidEntityError}
+     * @throws
+     * Throws if the entity is invalid.
+     * Throws if offset or rotationLimit is outside its range.
+     *
+     * {@link ArgumentOutOfBoundsError}
+     *
+     * {@link InvalidEntityError}
      */
     startPassengerOfBlock(
         blockPosition: Vector3,

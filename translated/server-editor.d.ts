@@ -20,7 +20,7 @@
  *
  */
 import { ArgumentOutOfBoundsError, InvalidArgumentError } from '@minecraft/common';
-import { BiomeType, BlockBoundingBox, BlockLocationIterator, BlockPermutation, BlockType, BlockVolume, BlockVolumeBase, Difficulty, Entity, GameMode, GraphicsMode, InvalidStructureError, ItemType, ListBlockVolume, Player, PlayerPermissionLevel, PlayerWaypointsMode, RGB, RGBA, StructureMirrorAxis, StructureRotation, Vector2, Vector3, VectorXZ, WorldAfterEvents } from '@minecraft/server';
+import { BiomeType, BlockBoundingBox, BlockLocationIterator, BlockPermutation, BlockType, BlockVolume, BlockVolumeBase, Difficulty, Dimension, Entity, GameMode, GraphicsMode, InvalidStructureError, ItemType, ListBlockVolume, Player, PlayerPermissionLevel, PlayerWaypointsMode, RGB, RGBA, StructureMirrorAxis, StructureRotation, Vector2, Vector3, VectorXZ, WorldAfterEvents } from '@minecraft/server';
 // @ts-ignore Optional types-only package, will decay to any if @minecraft/vanilla-data isn't installed
 import type { BlockStateSuperset } from '@minecraft/vanilla-data';
 /**
@@ -3227,14 +3227,25 @@ export class ClipboardItem {
     readFromStructure(structure: EditorStructure): void;
     /**
      * @remarks
-     * Copy the contents of a rectangular volume into the Clipboard
-     * Item
+     * Copy the contents of a volume in the world into the
+     * Clipboard Item.
      *
      * @worldMutation
      *
-     * @throws
+     * @param source
+     * The block volume in the world to copy into the
+     * ClipboardItem.
+     * @param options
+     * Optional settings controlling whether blocks and/or entities
+     * are captured.
+     * @throws {Error}
+     *
+     * @throws {InvalidArgumentError}
      */
-    readFromWorld(source: BlockVolumeBase | RelativeVolumeListBlockVolume): void;
+    readFromWorld(
+        source: BlockVolumeBase | RelativeVolumeListBlockVolume,
+        options?: ClipboardReadOptions,
+    ): void;
     /**
      * @remarks
      * Apply the contents of a ClipboardItem to the world at a
@@ -3253,7 +3264,11 @@ export class ClipboardItem {
      * world
      * @returns
      * Success or Failure
-     * @throws
+     * @throws {ArgumentOutOfBoundsError}
+     *
+     * @throws {Error}
+     *
+     * @throws {InvalidArgumentError}
      */
     writeToWorld(
         location: Vector3,
@@ -3769,6 +3784,10 @@ export class EditorStructure {
     setTags(tags: string[]): void;
 }
 
+/**
+ * Manages Editor structures in the project and connected
+ * sources.
+ */
 export class EditorStructureManager {
     private constructor();
     /**
@@ -3785,6 +3804,37 @@ export class EditorStructureManager {
      * @throws
      */
     createFromClipboardItem(item: ClipboardItem, fullName: string): EditorStructure;
+    /**
+     * @remarks
+     * Creates a new Editor project structure by capturing blocks
+     * and/or entities from a world volume.
+     *
+     * @worldMutation
+     *
+     * @param fullName
+     * Namespaced identifier for the new structure (for example,
+     * 'mystructure:example').
+     * @param source
+     * The block volume in the world to capture into the structure.
+     * @param options
+     * Optional settings controlling block/entity inclusion and
+     * target dimension.
+     * @returns
+     * The newly created EditorStructure.
+     * @throws
+     * Throws InvalidArgumentError if the structure name or volume
+     * bounds are invalid, or if both includeBlocks and
+     * includeEntities are false.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidArgumentError}
+     */
+    createFromWorld(
+        fullName: string,
+        source: BlockVolumeBase | RelativeVolumeListBlockVolume,
+        options?: EditorStructureCreateOptions,
+    ): EditorStructure;
     /**
      * @remarks
      * @worldMutation
@@ -7013,11 +7063,67 @@ export interface BuiltInUIManager {
 }
 
 /**
+ * Options used when reading world contents into a
+ * ClipboardItem.
+ */
+export interface ClipboardReadOptions {
+    /**
+     * @remarks
+     * Whether blocks should be captured into the clipboard item.
+     * Defaults to true.
+     *
+     */
+    includeBlocks?: boolean;
+    /**
+     * @remarks
+     * Whether entities should be captured into the clipboard item.
+     * Defaults to false.
+     *
+     */
+    includeEntities?: boolean;
+}
+
+/**
  * Interface used to specify the options when a clipboard item
  * is being written to the world
  */
 export interface ClipboardWriteOptions {
+    /**
+     * @remarks
+     * When true, air blocks in the clipboard item are skipped
+     * instead of overwriting destination blocks. Defaults to
+     * false.
+     *
+     */
     excludeAirBlocks?: boolean;
+    /**
+     * @remarks
+     * Whether blocks should be placed when writing the clipboard
+     * item to the world. Defaults to true.
+     *
+     */
+    includeBlocks?: boolean;
+    /**
+     * @remarks
+     * Whether entities contained in the clipboard item should be
+     * spawned when writing to the world. Defaults to true.
+     *
+     */
+    includeEntities?: boolean;
+    /**
+     * @remarks
+     * Proportion of blocks to place, from 0.0 (none) to 1.0
+     * (100%). Defaults to 1.0.
+     *
+     */
+    integrity?: number;
+    /**
+     * @remarks
+     * Seed string used to randomly choose blocks when integrity is
+     * less than 1.0. Defaults to a random seed.
+     *
+     */
+    integritySeed?: string;
     /**
      * @remarks
      * An enum which represents the axis (or combination of axis')
@@ -7043,6 +7149,13 @@ export interface ClipboardWriteOptions {
      *
      */
     rotation?: StructureRotation;
+    /**
+     * @remarks
+     * Whether blocks placed underwater should be waterlogged.
+     * Defaults to false.
+     *
+     */
+    waterlogged?: boolean;
 }
 
 /**
@@ -7185,6 +7298,34 @@ export interface CylinderBrushShapeSettings {
     xRotation: number;
     yRotation: number;
     zRotation: number;
+}
+
+/**
+ * Options used when creating an EditorStructure from a volume
+ * in the world.
+ */
+export interface EditorStructureCreateOptions {
+    /**
+     * @remarks
+     * Optional dimension to capture from. Defaults to the Editor
+     * player's current dimension.
+     *
+     */
+    dimension?: Dimension;
+    /**
+     * @remarks
+     * Whether blocks in the source volume should be captured into
+     * the structure. Defaults to true.
+     *
+     */
+    includeBlocks?: boolean;
+    /**
+     * @remarks
+     * Whether entities in the source volume should be captured
+     * into the structure. Defaults to true.
+     *
+     */
+    includeEntities?: boolean;
 }
 
 export interface EditorStructureSearchOptions {

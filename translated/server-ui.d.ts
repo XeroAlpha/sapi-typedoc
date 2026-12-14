@@ -423,7 +423,6 @@ export class CustomForm {
      */
     label(text: ObservableString | ObservableUIRawMessage | string | UIRawMessage, options?: TextOptions): CustomForm;
     /**
-     * @rc
      * @remarks
      * Adds a horizontal row of up to three clickable buttons to
      * the form layout. Returns the form instance to allow method
@@ -689,7 +688,6 @@ export class MessageBox {
         options?: MessageBoxButtonOptions,
     ): MessageBox;
     /**
-     * @rc
      * @remarks
      * Sets the label and options for the third button of the
      * message box. Returns the message box instance to allow
@@ -1284,7 +1282,6 @@ export class UIManager {
 }
 
 /**
- * @rc
  * Data used to configure a button.
  */
 export interface ButtonData {
@@ -1514,7 +1511,6 @@ export interface MessageBoxButtonOptions {
  */
 export interface MessageBoxOptions {
     /**
-     * @rc
      * @remarks
      * Sets the desired layout for the buttons. True displays the
      * buttons horizontally, false displays them vertically.
@@ -1639,7 +1635,6 @@ export interface ModalFormDataToggleOptions {
 }
 
 /**
- * @rc
  * Options for configuring a multi-button row component.
  */
 export interface MultiButtonRowOptions {
